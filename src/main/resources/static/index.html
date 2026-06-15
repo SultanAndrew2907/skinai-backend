@@ -1,0 +1,385 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin AI Auth</title>
+  <style>
+    :root {
+      --bg-a: #f3f7f4;
+      --bg-b: #dbe9df;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #d1d5db;
+      --danger: #b91c1c;
+      --focus: #14b8a6;
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(15, 118, 110, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, #e6fff9, transparent 45%),
+                  linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 118, 110, 0.15);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 28px 24px 18px;
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border-bottom: 1px solid #c8efe8;
+    }
+
+    .title { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 16px 16px 0;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab.active { background: #ccfbf1; border-color: #5eead4; color: #134e4a; }
+
+    .body { padding: 20px 16px 24px; }
+
+    form { display: none; }
+    form.active { display: block; }
+
+    .field { margin-bottom: 14px; }
+
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 600; }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+    }
+
+    .hint { margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn:hover { background: var(--primary-dark); }
+
+    .message {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: none;
+    }
+
+    .message.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .message.success { display: block; background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0; }
+
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+      .header { padding: 24px 18px 16px; }
+      .title { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="Authentication form">
+    <header class="header">
+      <h1 class="title">Welcome</h1>
+      <p class="subtitle">Log in or register using email or mobile number.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Choose auth mode">
+      <button class="tab active" id="loginTab" type="button">Log In</button>
+      <button class="tab" id="registerTab" type="button">Register</button>
+    </div>
+
+    <section class="body">
+      <form id="loginForm" class="active" novalidate>
+        <div class="field">
+          <label for="loginMethod">Log in with</label>
+          <select id="loginMethod" name="loginMethod">
+            <option value="email">Email</option>
+            <option value="mobile">Mobile Number</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="loginIdentity" id="loginLabel">Email</label>
+          <input id="loginIdentity" name="loginIdentity" type="email" placeholder="name@example.com" required />
+          <p class="hint" id="loginHint">Use a valid email format.</p>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="loginPassword" type="password" placeholder="Enter password" minlength="6" required />
+        </div>
+
+        <button class="btn" type="submit">Log In</button>
+        <p class="message" id="loginMessage"></p>
+      </form>
+
+      <form id="registerForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="firstName">First Name</label>
+            <input id="firstName" name="firstName" type="text" placeholder="First name" required />
+          </div>
+          <div class="field">
+            <label for="lastName">Last Name</label>
+            <input id="lastName" name="lastName" type="text" placeholder="Last name" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="registerMethod">Register with</label>
+          <select id="registerMethod" name="registerMethod">
+            <option value="email">Email</option>
+            <option value="mobile">Mobile Number</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="registerIdentity" id="registerLabel">Email</label>
+          <input id="registerIdentity" name="registerIdentity" type="email" placeholder="name@example.com" required />
+          <p class="hint" id="registerHint">We will send verification details here.</p>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="registerPassword">Password</label>
+            <input id="registerPassword" name="registerPassword" type="password" placeholder="Min 6 chars" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" minlength="6" required />
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Create Account</button>
+        <p class="message" id="registerMessage"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const tabs = {
+      login: document.getElementById("loginTab"),
+      register: document.getElementById("registerTab")
+    };
+    const forms = {
+      login: document.getElementById("loginForm"),
+      register: document.getElementById("registerForm")
+    };
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const mobileRegex = /^\+?[0-9]{10,15}$/;
+
+    function switchTab(active) {
+      const isLogin = active === "login";
+      tabs.login.classList.toggle("active", isLogin);
+      tabs.register.classList.toggle("active", !isLogin);
+      forms.login.classList.toggle("active", isLogin);
+      forms.register.classList.toggle("active", !isLogin);
+    }
+
+    tabs.login.addEventListener("click", () => switchTab("login"));
+    tabs.register.addEventListener("click", () => switchTab("register"));
+
+    function setIdentityMode(methodId, inputId, labelId, hintId) {
+      const method = document.getElementById(methodId);
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      const hint = document.getElementById(hintId);
+
+      function applyMode() {
+        if (method.value === "mobile") {
+          input.type = "tel";
+          input.placeholder = "e.g. +919876543210";
+          label.textContent = "Mobile Number";
+          hint.textContent = "Use 10 to 15 digits, optional + prefix.";
+        } else {
+          input.type = "email";
+          input.placeholder = "name@example.com";
+          label.textContent = "Email";
+          hint.textContent = "Use a valid email format.";
+        }
+        input.value = "";
+      }
+
+      method.addEventListener("change", applyMode);
+      applyMode();
+    }
+
+    setIdentityMode("loginMethod", "loginIdentity", "loginLabel", "loginHint");
+    setIdentityMode("registerMethod", "registerIdentity", "registerLabel", "registerHint");
+
+    function showMessage(element, text, type) {
+      element.textContent = text;
+      element.className = "message " + type;
+    }
+
+    function validateIdentity(value, method) {
+      return method === "mobile" ? mobileRegex.test(value) : emailRegex.test(value);
+    }
+
+    const APP_BASE = window.location.protocol === "file:" ? "http://localhost:8080" : "";
+    const API_BASE = APP_BASE;
+    const USER_KEY = "skinAiUser";
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const raw = await response.text();
+      let data = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch (error) {
+        data = { error: "Invalid server response." };
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed.");
+      }
+      return data;
+    }
+
+    forms.login.addEventListener("submit", function(event) {
+      event.preventDefault();
+      const method = document.getElementById("loginMethod").value;
+      const identity = document.getElementById("loginIdentity").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const message = document.getElementById("loginMessage");
+
+      if (!validateIdentity(identity, method)) {
+        showMessage(message, method === "mobile" ? "Enter a valid mobile number." : "Enter a valid email address.", "error");
+        return;
+      }
+      if (password.length < 6) {
+        showMessage(message, "Password must be at least 6 characters.", "error");
+        return;
+      }
+
+      postJson(API_BASE + "/api/auth/login", {
+        emailOrMobile: identity,
+        password: password
+      })
+      .then(function(data) {
+        if (data && data.userId) {
+          localStorage.setItem(USER_KEY, JSON.stringify({
+            userId: data.userId,
+            fullName: data.fullName || "User"
+          }));
+        }
+        showMessage(message, "Login successful. Redirecting...", "success");
+        setTimeout(function() { window.location.href = APP_BASE + "/skin-ai.html"; }, 700);
+      })
+      .catch(function(error) {
+        showMessage(message, error.message, "error");
+      });
+    });
+
+    forms.register.addEventListener("submit", function(event) {
+      event.preventDefault();
+      const method = document.getElementById("registerMethod").value;
+      const identity = document.getElementById("registerIdentity").value.trim();
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const password = document.getElementById("registerPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const message = document.getElementById("registerMessage");
+
+      if (!firstName || !lastName) {
+        showMessage(message, "Please enter your first and last name.", "error");
+        return;
+      }
+      if (!validateIdentity(identity, method)) {
+        showMessage(message, method === "mobile" ? "Enter a valid mobile number." : "Enter a valid email address.", "error");
+        return;
+      }
+      if (password.length < 6) {
+        showMessage(message, "Password must be at least 6 characters.", "error");
+        return;
+      }
+      if (password !== confirmPassword) {
+        showMessage(message, "Passwords do not match.", "error");
+        return;
+      }
+
+      postJson(API_BASE + "/api/auth/register", {
+        fullName: (firstName + " " + lastName).trim(),
+        email: method === "email" ? identity : "",
+        mobile: method === "mobile" ? identity : "",
+        password: password
+      })
+      .then(function(data) {
+        if (data && data.userId) {
+          localStorage.setItem(USER_KEY, JSON.stringify({
+            userId: data.userId,
+            fullName: data.fullName || "User"
+          }));
+        }
+        showMessage(message, "Registration successful. Redirecting...", "success");
+        setTimeout(function() { window.location.href = APP_BASE + "/skin-ai.html"; }, 700);
+      })
+      .catch(function(error) {
+        showMessage(message, error.message, "error");
+      });
+    });
+  </script>
+</body>
+</html>

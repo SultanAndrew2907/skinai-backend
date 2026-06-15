@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin AI — My Progress</title>
+  <style>
+    :root {
+      --bg: #f4f9f7;
+      --panel: #ffffff;
+      --line: #ddeee6;
+      --text: #0f2e26;
+      --muted: #627a71;
+      --brand: #0f766e;
+      --brand-light: #e0f5f1;
+      --brand-mid: #1D9E75;
+      --shadow-sm: 0 1px 4px rgba(12,78,69,0.07);
+      --shadow-md: 0 4px 16px rgba(12,78,69,0.10);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #f8fffe 0%, #eef9f5 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+    .header h1 { font-size: 1.35rem; font-weight: 600; }
+    .header-sub { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .header-actions { display: flex; gap: 8px; }
+    .header-btn {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-light);
+      border: 1px solid #b8e0d7;
+      border-radius: var(--radius-sm);
+      padding: 8px 15px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .header-btn:hover { background: #cdf0e8; border-color: #8dcfc1; }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 22px 28px 0;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.05s; }
+    .stat-card:nth-child(2) { animation-delay: 0.13s; }
+    .stat-card:nth-child(3) { animation-delay: 0.21s; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-value { font-size: 1.7rem; font-weight: 600; margin: 4px 0; color: var(--text); }
+    .stat-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 22px 28px 0;
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      padding: 16px 28px 10px;
+    }
+
+    /* ── Main Grid ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      padding: 0 28px 28px;
+    }
+
+    /* ── History Table ── */
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .history-table th {
+      background: var(--bg);
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+    .history-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table tbody tr {
+      opacity: 0;
+      animation: fadeUp 0.4s ease forwards;
+    }
+    .history-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+    .history-table tbody tr:nth-child(2) { animation-delay: 0.17s; }
+    .history-table tbody tr:nth-child(3) { animation-delay: 0.24s; }
+    .history-table tbody tr:nth-child(4) { animation-delay: 0.31s; }
+    .history-table tbody tr:nth-child(5) { animation-delay: 0.38s; }
+
+    .skin-pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .pill-oily { background: #fef9c3; color: #713f12; border-color: #fde68a; }
+    .pill-dry  { background: #dbeafe; color: #1e3a8a; border-color: #bfdbfe; }
+    .pill-normal { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+
+    .conf-wrap { display: flex; align-items: center; gap: 9px; }
+    .conf-track { flex: 1; height: 6px; background: #e6f2ee; border-radius: 999px; overflow: hidden; }
+    .conf-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1D9E75, #0f766e);
+      width: 0;
+      animation: barGrow 0.7s ease forwards 0.4s;
+    }
+    .conf-pct { font-size: 0.78rem; color: var(--muted); min-width: 34px; text-align: right; font-family: "DM Mono", monospace; }
+
+    /* ── Timeline ── */
+    .timeline { display: grid; gap: 12px; }
+    .event-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      padding: 15px 18px;
+      opacity: 0;
+      transform: translateX(14px);
+      animation: fadeLeft 0.5s ease forwards;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .event-card:hover { box-shadow: var(--shadow-sm); border-color: #b4d8ce; }
+    .event-card:nth-child(1) { animation-delay: 0.12s; }
+    .event-card:nth-child(2) { animation-delay: 0.22s; }
+    .event-card:nth-child(3) { animation-delay: 0.32s; }
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .event-title { font-size: 0.88rem; font-weight: 600; }
+    .event-date { font-size: 0.72rem; color: var(--muted); }
+    .habit-list { list-style: none; display: grid; gap: 6px; }
+    .habit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .habit-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--brand-mid);
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    /* ── Products Section ── */
+    .products-section {
+      padding: 0 28px 30px;
+    }
+    .products-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+    }
+    .product-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.45s ease forwards;
+      transition: box-shadow 0.25s, border-color 0.25s, transform 0.25s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: #a8d5c7;
+      transform: translateY(-3px);
+    }
+    .product-card:nth-child(1) { animation-delay: 0.08s; }
+    .product-card:nth-child(2) { animation-delay: 0.16s; }
+    .product-card:nth-child(3) { animation-delay: 0.24s; }
+    .product-card:nth-child(4) { animation-delay: 0.32s; }
+    .product-card:nth-child(5) { animation-delay: 0.40s; }
+
+    .product-img-wrap {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+      background: #f0f9f6;
+    }
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .product-img { transform: scale(1.04); }
+
+    .product-type-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      color: var(--brand);
+      border: 1px solid #c0e2d8;
+      backdrop-filter: blur(4px);
+    }
+
+    .product-body { padding: 13px 15px 14px; }
+    .product-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .product-price { font-size: 0.95rem; font-weight: 700; color: var(--brand); }
+    .product-add {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .product-add:hover { background: var(--brand-light); color: var(--brand); border-color: #b8ddd5; }
+
+    /* ── Empty / Loading State ── */
+    .loading-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      color: var(--brand); font-weight: 600;
+      padding: 32px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #cde8e0;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp  { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeLeft { to { opacity: 1; transform: translateX(0); } }
+    @keyframes barGrow { to { width: var(--target-w, 80%); } }
+    @keyframes spin    { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stats-row .stat-card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 12px 8px; }
+      .header, .stats-row, .main-grid, .products-section, .section-label, .section-divider { padding-left: 14px; padding-right: 14px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .stats-row .stat-card:last-child { grid-column: auto; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div>
+        <div class="header-eyebrow">Skin AI Studio</div>
+        <h1>My progress tracker</h1>
+        <p class="header-sub" id="welcomeLine">Track analyses, confidence trend, and healthy-habit timeline.</p>
+      </div>
+      <div class="header-actions">
+        <a class="header-btn" href="/skin-ai.html">← Back to analysis</a>
+      </div>
+    </header>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total analyses</div>
+        <div class="stat-value" id="totalAnalyses">—</div>
+        <span class="stat-badge" id="analysesBadge">Loading…</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current skin type</div>
+        <div class="stat-value" id="currentSkinType">—</div>
+        <span class="stat-badge">Latest result</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. confidence (7 days)</div>
+        <div class="stat-value" id="avgConfidence">—</div>
+        <span class="stat-badge" id="confBadge">This week</span>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="section-label">Recent analysis history & healthy habits</div>
+
+    <div class="main-grid">
+      <div>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Skin type</th>
+                <th style="min-width:150px;">Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="3" style="color:#8fa89f;text-align:center;padding:20px;">
+                  <div class="loading-wrap"><div class="spinner"></div><span>Loading history…</span></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <ul id="habitsTimeline" class="timeline">
+          <li class="event-card">
+            <div class="event-header">
+              <span class="event-title">No timeline yet</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);">Run an analysis to generate your personalized habits plan.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="section-label">
+      Recommended products · <span id="productsLabel">your skin type</span>
+    </div>
+
+    <div class="products-section">
+      <div class="products-grid" id="productsGrid">
+        <div class="product-card" style="grid-column:1/-1;padding:32px;text-align:center;color:var(--muted);font-size:0.88rem;">
+          Run an analysis to see personalized product recommendations.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const APP_BASE = window.location.protocol === "file:" ? "http://localhost:8080" : "";
+    const USER_KEY = "skinAiUser";
+
+    function getCurrentUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }
+      catch { return null; }
+    }
+
+    async function getJson(url) {
+      const res = await fetch(url);
+      const txt = await res.text();
+      const data = txt ? JSON.parse(txt) : {};
+      if (!res.ok) throw new Error(data.error || data.message || "Request failed");
+      return data;
+    }
+
+    const PILL_CLASS = { dry: "pill-dry", normal: "pill-normal", oily: "pill-oily" };
+
+    function pillHtml(type) {
+      const key = String(type || "").toLowerCase();
+      const cls = PILL_CLASS[key] || "";
+      return `<span class="skin-pill ${cls}">${type || "—"}</span>`;
+    }
+
+    function confBarHtml(val) {
+      const pct = val != null ? (Number(val) * 100).toFixed(1) : null;
+      if (!pct) return "—";
+      return `
+        <div class="conf-wrap">
+          <div class="conf-track">
+            <div class="conf-fill" style="--target-w:${pct}%"></div>
+          </div>
+          <span class="conf-pct">${pct}%</span>
+        </div>`;
+    }
+
+    function renderSummary(summary) {
+      const total = summary.totalAnalyses ?? 0;
+      document.getElementById("totalAnalyses").textContent = total;
+      document.getElementById("analysesBadge").textContent = total > 0 ? "All time" : "No data yet";
+      document.getElementById("currentSkinType").textContent = summary.currentSkinType || "—";
+      const avg = Number(summary.averageConfidence7d || 0);
+      document.getElementById("avgConfidence").textContent = avg ? (avg * 100).toFixed(1) + "%" : "—";
+      document.getElementById("confBadge").textContent = avg >= 0.85 ? "High accuracy" : avg >= 0.7 ? "Good accuracy" : "This week";
+    }
+
+    function renderHistory(rows) {
+      const body = document.getElementById("historyBody");
+      if (!rows || rows.length === 0) {
+        body.innerHTML = `<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:18px;">No records found. Run an analysis to start tracking.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map((r, i) => {
+        const d = r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
+        return `<tr style="animation-delay:${0.1 + i * 0.07}s">
+          <td>${d}</td>
+          <td>${pillHtml(r.skinType)}</td>
+          <td>${confBarHtml(r.confidence)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    const HABITS = {
+      dry: ["Use ceramide-rich moisturizer twice daily.", "Apply hydrating serum on damp skin.", "Avoid very hot showers.", "Drink at least 2L of water daily."],
+      normal: ["Use a gentle cleanser morning and night.", "Apply SPF 30+ every morning.", "Add an antioxidant serum to your day routine.", "Maintain 7–8 hours of sleep."],
+      oily: ["Use a gel cleanser twice daily.", "Apply niacinamide serum once daily.", "Exfoliate with salicylic acid 2–3× per week.", "Avoid heavy comedogenic products."]
+    };
+
+    function renderTimeline(rows) {
+      const list = document.getElementById("habitsTimeline");
+      if (!rows || rows.length === 0) { return; }
+      list.innerHTML = rows.slice(0, 10).map((r, i) => {
+        const d = r.createdAt ? new Date(r.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+        const key = String(r.skinType || "").toLowerCase();
+        const habits = (HABITS[key] || HABITS.normal).map(h => `<li class="habit-item"><div class="habit-dot"></div>${h}</li>`).join("");
+        return `<li class="event-card" style="animation-delay:${0.1 + i * 0.1}s">
+          <div class="event-header">
+            <span class="event-title">${String(r.skinType || "—").charAt(0).toUpperCase() + String(r.skinType || "").slice(1)} skin routine plan</span>
+            <span class="event-date">${d}</span>
+          </div>
+          <ul class="habit-list">${habits}</ul>
+        </li>`;
+      }).join("");
+    }
+
+    const PRODUCTS = {
+      dry: [
+        { name: "Cetaphil Moisturizing Cream", price: "$16.99", type: "Moisturizer", img: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=400&q=80&auto=format&fit=crop" },
+        { name: "CeraVe Hydrating Cleanser", price: "$14.49", type: "Cleanser", img: "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&q=80&auto=format&fit=crop" },
+        { name: "Neutrogena Hydro Boost", price: "$18.99", type: "Gel Cream", img: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&q=80&auto=format&fit=crop" },
+        { name: "Lipikar Balm AP+", price: "$19.99", type: "Balm", img: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&q=80&auto=format&fit=crop" },
+        { name: "Hyaluronic Acid Serum", price: "$9.90", type: "Serum", img: "https://images.unsplash.com/photo-1625772452859-1c03d5bf1137?w=400&q=80&auto=format&fit=crop" }
+      ],
+      normal: [
+        { name: "CeraVe Foaming Cleanser", price: "$15.49", type: "Cleanser", img: "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=400&q=80&auto=format&fit=crop" },
+        { name: "Simple Light Moisturizer", price: "$10.99", type: "Moisturizer", img: "https://images.unsplash.com/photo-1599305090598-fe179d501227?w=400&q=80&auto=format&fit=crop" },
+        { name: "Neutrogena Ultra Sheer SPF50", price: "$12.99", type: "Sunscreen", img: "https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?w=400&q=80&auto=format&fit=crop" },
+        { name: "Micellar Cleansing Water", price: "$14.99", type: "Cleanser", img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80&auto=format&fit=crop" },
+        { name: "Snail Mucin Essence", price: "$17.99", type: "Essence", img: "https://images.unsplash.com/photo-1617897903246-719242758050?w=400&q=80&auto=format&fit=crop" }
+      ],
+      oily: [
+        { name: "Effaclar Purifying Gel", price: "$16.99", type: "Cleanser", img: "https://images.unsplash.com/photo-1629739867905-3226f2b57ea3?w=400&q=80&auto=format&fit=crop" },
+        { name: "Niacinamide 10% + Zinc", price: "$7.90", type: "Serum", img: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=400&q=80&auto=format&fit=crop" },
+        { name: "2% BHA Liquid Exfoliant", price: "$35.00", type: "Exfoliant", img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&q=80&auto=format&fit=crop" },
+        { name: "CeraVe PM Facial Lotion", price: "$15.99", type: "Moisturizer", img: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&q=80&auto=format&fit=crop" },
+        { name: "Oil-Free Acne Face Wash", price: "$10.49", type: "Cleanser", img: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&q=80&auto=format&fit=crop" }
+      ]
+    };
+
+    function renderProducts(skinType) {
+      const key = String(skinType || "").toLowerCase();
+      const list = PRODUCTS[key] || PRODUCTS.oily;
+      document.getElementById("productsLabel").textContent = skinType ? (skinType.charAt(0).toUpperCase() + skinType.slice(1) + " skin") : "your skin type";
+      document.getElementById("productsGrid").innerHTML = list.map((p, i) => `
+        <div class="product-card" style="animation-delay:${0.08 + i * 0.08}s">
+          <div class="product-img-wrap">
+            <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy">
+            <span class="product-type-badge">${p.type}</span>
+          </div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-footer">
+              <span class="product-price">${p.price}</span>
+              <button class="product-add">+ Add</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadProgressPage() {
+      const user = getCurrentUser();
+      if (!user || !user.userId) {
+        alert("Please log in first.");
+        window.location.href = APP_BASE + "/";
+        return;
+      }
+
+      const name = user.fullName || "User";
+      document.getElementById("welcomeLine").textContent = `${name}, here is your analysis tracker and healthy habits timeline.`;
+
+      try {
+        const userId = encodeURIComponent(user.userId);
+        const [summary, history] = await Promise.all([
+          getJson(APP_BASE + `/api/progress/summary?userId=${userId}`),
+          getJson(APP_BASE + `/api/progress/history?userId=${userId}`)
+        ]);
+        renderSummary(summary);
+        renderHistory(history);
+        renderTimeline(history);
+        if (history && history.length > 0) {
+          renderProducts(history[0].skinType);
+        }
+      } catch (e) {
+        alert("Could not load progress: " + e.message);
+      }
+    }
+
+    loadProgressPage();
+  </script>
+</body>
+</html>

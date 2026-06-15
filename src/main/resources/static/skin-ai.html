@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin AI Studio</title>
+  <style>
+    :root {
+      --bg-1: #ecf6f3;
+      --bg-2: #e5efe9;
+      --panel: #ffffff;
+      --text: #0f2a23;
+      --muted: #5d746c;
+      --brand: #0f766e;
+      --brand-dark: #0b5f59;
+      --line: #d5e5df;
+      --ok-bg: #eefcf5;
+      --ok-line: #b5e9ca;
+      --shadow: 0 14px 36px rgba(12, 78, 69, 0.12);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, #d9f6ee 0, transparent 30%),
+        radial-gradient(circle at 90% 0, #d4e8df 0, transparent 25%),
+        linear-gradient(150deg, var(--bg-1), var(--bg-2));
+      padding: 22px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #f4fffb, #edf9f5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title { margin: 0; font-size: 1.5rem; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    .logout-btn {
+      border: 1px solid #bcd8cf;
+      background: #fff;
+      color: #18453c;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .link-btn {
+      border: 1px solid #bcd8cf;
+      background: #f0faf7;
+      color: #18453c;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .left-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+    }
+
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #133e35;
+    }
+
+    .video-wrap {
+      border: 1px dashed #b7cec5;
+      border-radius: 12px;
+      background: #f8fcfb;
+      overflow: hidden;
+      min-height: 200px;
+      display: grid;
+      place-items: center;
+    }
+
+    video, canvas {
+      width: 100%;
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn:hover { background: var(--brand-dark); }
+    .btn.secondary { background: #e8f6f1; color: #17443a; border: 1px solid #b8dacc; }
+
+    .file-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .result-box {
+      min-height: 320px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfefd;
+      padding: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .analysis-card {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--ok-line);
+      border-radius: 12px;
+      background: var(--ok-bg);
+      padding: 12px;
+    }
+
+    .analysis-row { margin: 4px 0; }
+
+    .chip {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 9px;
+      border: 1px solid #8de6b1;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .product-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .product-item {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid #cee5db;
+      border-radius: 10px;
+      padding: 7px;
+      background: #f5fffb;
+    }
+
+    .product-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #d4e8e0;
+      background: #fff;
+    }
+
+    .product-name { font-size: 0.9rem; color: #174238; font-weight: 600; }
+    .product-price { font-size: 0.86rem; font-weight: 700; color: #12563f; }
+
+    .routine-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #245247;
+      font-size: 0.89rem;
+      line-height: 1.6;
+    }
+    .loading-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #25695e;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #cfe6df;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .left-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <h1 class="title">Skin AI Studio</h1>
+        <p class="subtitle">Professional skin-type analysis with tailored product and routine recommendations.</p>
+      </div>
+      <div class="header-actions">
+        <a class="link-btn" href="/progress.html">View Progress</a>
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <section class="left-grid">
+        <article class="panel">
+          <h3>Camera Analysis</h3>
+          <div class="video-wrap">
+            <video id="video" width="320" height="220" autoplay playsinline></video>
+          </div>
+          <button id="openCameraBtn" class="btn" onclick="openCamera()">Open Camera</button>
+          <button id="captureBtn" class="btn" onclick="capture()">Capture & Analyze</button>
+          <canvas id="canvas" width="320" height="220" style="display:none;"></canvas>
+          <p class="hint">Open camera first, center your face, then capture. Natural light gives better results.</p>
+        </article>
+
+        <article class="panel">
+          <h3>Upload Analysis</h3>
+          <input class="file-input" type="file" id="fileInput" accept="image/*">
+          <button id="uploadBtn" class="btn secondary" onclick="uploadImage()">Upload & Analyze</button>
+          <p class="hint">Use a clear front-face image with minimal filters, no heavy makeup, and good lighting.</p>
+        </article>
+      </section>
+
+      <article class="panel">
+        <h3>Result, Products & Healthy Habits</h3>
+        <div id="result" class="result-box">Run a camera or upload analysis to view your personalized report.</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const resultBox = document.getElementById("result");
+    const openCameraBtn = document.getElementById("openCameraBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const APP_BASE = window.location.protocol === "file:" ? "http://localhost:8080" : "";
+    const USER_KEY = "skinAiUser";
+    let currentUser = null;
+
+    let cameraOpened = false;
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      localStorage.removeItem(USER_KEY);
+      window.location.href = APP_BASE + "/";
+    });
+
+    function loadCurrentUser() {
+      try {
+        const raw = localStorage.getItem(USER_KEY);
+        currentUser = raw ? JSON.parse(raw) : null;
+      } catch {
+        currentUser = null;
+      }
+    }
+
+    function setLoading(isLoading) {
+      [openCameraBtn, captureBtn, uploadBtn].forEach(btn => {
+        btn.disabled = isLoading;
+        btn.style.opacity = isLoading ? "0.6" : "1";
+        btn.style.cursor = isLoading ? "not-allowed" : "pointer";
+      });
+
+      if (isLoading) {
+        resultBox.innerHTML = `<div class="loading-wrap"><div class="spinner"></div><div>Analyzing image, please wait...</div></div>`;
+      }
+    }
+
+    function openCamera() {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+          video.srcObject = stream;
+          cameraOpened = true;
+        })
+        .catch(error => {
+          cameraOpened = false;
+          alert("Camera not working: " + error.message);
+        });
+    }
+
+    async function parseResponse(response) {
+      const raw = await response.text();
+      let data = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error("Invalid server response");
+      }
+
+      if (!response.ok) {
+        let errorMessage = data.message || data.error || "Analyze failed";
+        if (data.error === "Analyze failed" && typeof data.message === "string") {
+          const inner = data.message.match(/\{\"error\":\"([^\"]+)\"\}/);
+          if (inner && inner[1]) errorMessage = inner[1];
+        }
+        throw new Error(errorMessage);
+      }
+      return data;
+    }
+
+    async function getJson(url) {
+      const response = await fetch(url);
+      const raw = await response.text();
+      const data = raw ? JSON.parse(raw) : {};
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed");
+      }
+      return data;
+    }
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await response.text();
+      const data = raw ? JSON.parse(raw) : {};
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed");
+      }
+      return data;
+    }
+
+    async function saveProgress(result) {
+      if (!currentUser || !currentUser.userId) return;
+      try {
+        await postJson(APP_BASE + "/api/progress/analysis", {
+          userId: currentUser.userId,
+          skinType: result.skin_type,
+          confidence: result.confidence,
+          margin: result.margin
+        });
+      } catch {
+        // Non-blocking for demo UX.
+      }
+    }
+
+    function renderResult(result) {
+      const recommendations = {
+        dry: {
+          products: [
+            { name: "Cetaphil Moisturizing Cream", price: "$16.99", image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=260&q=80&auto=format&fit=crop" },
+            { name: "CeraVe Hydrating Cleanser", price: "$14.49", image: "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=260&q=80&auto=format&fit=crop" },
+            { name: "Neutrogena Hydro Boost", price: "$18.99", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=260&q=80&auto=format&fit=crop" },
+            { name: "Lipikar Balm AP+", price: "$19.99", image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=260&q=80&auto=format&fit=crop" },
+            { name: "Hyaluronic Acid Serum", price: "$9.90", image: "https://images.unsplash.com/photo-1625772452859-1c03d5bf1137?w=260&q=80&auto=format&fit=crop" }
+          ],
+          routine: [
+            "Cleanse with a non-foaming gentle cleanser twice daily.",
+            "Apply hyaluronic serum on damp skin.",
+            "Use a ceramide-rich moisturizer morning and night.",
+            "Use SPF 30+ every morning.",
+            "Drink enough water and avoid very hot showers."
+          ]
+        },
+        normal: {
+          products: [
+            { name: "CeraVe Foaming Cleanser", price: "$15.49", image: "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=260&q=80&auto=format&fit=crop" },
+            { name: "Simple Light Moisturizer", price: "$10.99", image: "https://images.unsplash.com/photo-1599305090598-fe179d501227?w=260&q=80&auto=format&fit=crop" },
+            { name: "Neutrogena Ultra Sheer SPF50", price: "$12.99", image: "https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?w=260&q=80&auto=format&fit=crop" },
+            { name: "Micellar Cleansing Water", price: "$14.99", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=260&q=80&auto=format&fit=crop" },
+            { name: "Snail Mucin Essence", price: "$17.99", image: "https://images.unsplash.com/photo-1617897903246-719242758050?w=260&q=80&auto=format&fit=crop" }
+          ],
+          routine: [
+            "Use a mild cleanser morning and evening.",
+            "Add antioxidant serum in morning routine.",
+            "Moisturize lightly after cleansing.",
+            "Wear SPF 30+ daily, even indoors near windows.",
+            "Maintain 7-8 hours sleep and consistent hydration."
+          ]
+        },
+        oily: {
+          products: [
+            { name: "Effaclar Purifying Gel", price: "$16.99", image: "https://images.unsplash.com/photo-1629739867905-3226f2b57ea3?w=260&q=80&auto=format&fit=crop" },
+            { name: "Niacinamide 10% + Zinc", price: "$7.90", image: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=260&q=80&auto=format&fit=crop" },
+            { name: "2% BHA Exfoliant", price: "$35.00", image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=260&q=80&auto=format&fit=crop" },
+            { name: "CeraVe PM Lotion", price: "$15.99", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=260&q=80&auto=format&fit=crop" },
+            { name: "Oil-Free Acne Wash", price: "$10.49", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=260&q=80&auto=format&fit=crop" }
+          ],
+          routine: [
+            "Use a gel-based cleanser twice daily.",
+            "Apply niacinamide serum to manage excess oil.",
+            "Use non-comedogenic moisturizer to protect barrier.",
+            "Use salicylic acid 2-3 nights per week.",
+            "Avoid frequent face touching and heavy occlusive products."
+          ]
+        }
+      };
+
+      const skinType = String(result.skin_type || "").toLowerCase();
+      const data = recommendations[skinType];
+
+      if (!data) {
+        resultBox.innerHTML = `<div class="analysis-card"><h4>Skin Analysis Result</h4><div class="analysis-row"><strong>Skin Type:</strong> ${result.skin_type || "Unknown"}</div><div class="analysis-row"><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(2)}%</div></div>`;
+        return;
+      }
+
+      const productsHtml = data.products.map((p, i) =>
+        `<li class="product-item"><img class="product-thumb" src="${p.image}" alt="${p.name}"><div class="product-name">${i+1}. ${p.name}</div><div class="product-price">${p.price}</div></li>`
+      ).join("");
+
+      const routineHtml = data.routine.map(r => `<li>${r}</li>`).join("");
+
+      resultBox.innerHTML = `
+        <div class="analysis-card">
+          <h4 style="margin:0 0 8px;">Skin Analysis Result</h4>
+          <div class="analysis-row"><strong>Skin Type:</strong> <span class="chip">${result.skin_type}</span></div>
+          <div class="analysis-row"><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(2)}%</div>
+          <div class="analysis-row"><strong>Decision Margin:</strong> ${((result.margin || 0) * 100).toFixed(1)}%</div>
+          <hr style="border:none;border-top:1px solid #d5e5df;margin:10px 0;">
+          <h4 style="margin:0 0 8px;">Top 5 Product Recommendations</h4>
+          <ul class="product-list">${productsHtml}</ul>
+          <hr style="border:none;border-top:1px solid #d5e5df;margin:10px 0;">
+          <h4 style="margin:0 0 6px;">Recommended Routine & Healthy Habits</h4>
+          <ul class="routine-list">${routineHtml}</ul>
+        </div>
+      `;
+    }
+
+    function capture() {
+      if (!cameraOpened || !video.srcObject || video.readyState < 2) {
+        alert("Please open camera first and wait for live preview before Capture & Analyze.");
+        return;
+      }
+
+      setLoading(true);
+      const context = canvas.getContext("2d");
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          setLoading(false);
+          alert("Could not capture image. Please retry.");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", blob, "camera_capture.jpg");
+        formData.append("source", "camera");
+
+        fetch(APP_BASE + "/api/analyze", { method: "POST", body: formData })
+          .then(parseResponse)
+          .then(async result => {
+            renderResult(result);
+            await saveProgress(result);
+          })
+          .catch(err => alert("Error: " + err.message))
+          .finally(() => setLoading(false));
+      }, "image/jpeg", 0.9);
+    }
+
+    function uploadImage() {
+      const fileInput = document.getElementById("fileInput");
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Please choose an image first.");
+        return;
+      }
+
+      setLoading(true);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("source", "upload");
+
+      fetch(APP_BASE + "/api/analyze", { method: "POST", body: formData })
+        .then(parseResponse)
+        .then(async result => {
+          renderResult(result);
+          await saveProgress(result);
+        })
+        .catch(err => alert("Error: " + err.message))
+        .finally(() => setLoading(false));
+    }
+
+    loadCurrentUser();
+  </script>
+</body>
+</html>
